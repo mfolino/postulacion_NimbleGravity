@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { getActivities, submitActivity } from "../services/api";
 import {EndpointActivities, EndpointApply} from "../services/endpoints";
 
+
 export default function ActivitiesList({ candidate }) {
 
     const [activities, setActivities] = useState([]);
-    const [links, setLinks] = useState({}); // Guardamos links por actividad
+    const [links, setLinks] = useState({}); // Guardamos el link al GitHub
 
+    // Buscamos la postulaciones abiertas | Enviamos el endpoint correspondiente.
     useEffect(() => {
         const fetchActivities = async () => {
             try {
@@ -21,6 +23,7 @@ export default function ActivitiesList({ candidate }) {
         fetchActivities();
     }, []);
 
+    // Seteamos el link al GitHub
     const handleLinkChange = (activityId, value) => {
         setLinks(prev => ({
             ...prev,
@@ -28,13 +31,15 @@ export default function ActivitiesList({ candidate }) {
         }));
     };
 
+    // Hacemos el submit| Enviamos los datos de la candidatura mas el endpoint
     const handleSubmit = async (activityId) => {
         try {
             const candidateData = {
-                uuid: candidate.uuid,
-                jobId: activityId,
-                candidateId: candidate.candidateId,
-                repoUrl: links[activityId],
+                "uuid": candidate.uuid,
+                "jobId": activityId,
+                "candidateId": candidate.candidateId,
+                "applicationId": candidate.applicationId,
+                "repoUrl": links[activityId],
             };
 
             await submitActivity(candidateData, EndpointApply);
@@ -42,7 +47,7 @@ export default function ActivitiesList({ candidate }) {
             alert("Inscripción enviada ✅");
         } 
         catch (error) {
-            console.error(error);
+            console.error(error);   // Mostramos el error
         }
     };
 
